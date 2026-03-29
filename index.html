@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>もじへん ✦ テキスト装飾ジェネレーター</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF5F0;
+    --card: #FFFFFF;
+    --text: #2D1B14;
+    --text-sub: #8B7B74;
+    --accent1: #FF6B6B;
+    --accent2: #845EF7;
+    --accent3: #20C997;
+    --accent4: #FCC419;
+    --accent5: #339AF0;
+    --accent6: #F06595;
+    --shadow: 0 4px 24px rgba(45, 27, 20, 0.08);
+    --shadow-hover: 0 8px 32px rgba(45, 27, 20, 0.14);
+    --radius: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Zen Maru Gothic', 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating background blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.3;
+    z-index: 0;
+    animation: float 20s ease-in-out infinite;
+  }
+  .blob-1 { width: 400px; height: 400px; background: var(--accent1); top: -100px; left: -100px; }
+  .blob-2 { width: 350px; height: 350px; background: var(--accent2); top: 30%; right: -80px; animation-delay: -7s; }
+  .blob-3 { width: 300px; height: 300px; background: var(--accent4); bottom: -50px; left: 30%; animation-delay: -14s; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo {
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent5));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .logo-sparkle {
+    display: inline-block;
+    animation: sparkle 2s ease-in-out infinite;
+  }
+
+  @keyframes sparkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.2) rotate(10deg); }
+  }
+
+  .tagline {
+    font-size: 15px;
+    color: var(--text-sub);
+    font-weight: 400;
+  }
+
+  /* Input area */
+  .input-section {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .input-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 18px 20px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    border: 3px solid transparent;
+    border-radius: 14px;
+    background: linear-gradient(var(--bg), var(--bg)) padding-box,
+                linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent5)) border-box;
+    outline: none;
+    transition: all 0.3s ease;
+    color: var(--text);
+  }
+
+  .text-input::placeholder {
+    color: #C4B5AF;
+    font-weight: 400;
+  }
+
+  .text-input:focus {
+    box-shadow: 0 0 0 4px rgba(132, 94, 247, 0.15);
+  }
+
+  .char-count {
+    text-align: right;
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 8px;
+  }
+
+  /* Category filter */
+  .category-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 0 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+  }
+  .category-bar::-webkit-scrollbar { display: none; }
+
+  .cat-btn {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border: 2px solid #E8E0DC;
+    border-radius: 12px;
+    background: var(--card);
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+  }
+
+  .cat-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  .cat-btn.active {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: white;
+    box-shadow: 0 4px 12px rgba(132, 94, 247, 0.3);
+  }
+
+  /* Results grid */
+  .results-grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .style-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    overflow: hidden;
+    animation: cardIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .style-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    border-radius: 3px 0 0 3px;
+  }
+
+  .style-card:nth-child(6n+1)::before { background: var(--accent1); }
+  .style-card:nth-child(6n+2)::before { background: var(--accent2); }
+  .style-card:nth-child(6n+3)::before { background: var(--accent3); }
+  .style-card:nth-child(6n+4)::before { background: var(--accent4); }
+  .style-card:nth-child(6n+5)::before { background: var(--accent5); }
+  .style-card:nth-child(6n+6)::before { background: var(--accent6); }
+
+  .style-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .style-card:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .style-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .style-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .style-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: 8px;
+    vertical-align: middle;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .badge-popular {
+    background: rgba(255, 107, 107, 0.12);
+    color: var(--accent1);
+  }
+  .badge-new {
+    background: rgba(32, 201, 151, 0.12);
+    color: var(--accent3);
+  }
+
+  .copy-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 2px solid #E8E0DC;
+    border-radius: 10px;
+    background: transparent;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(132, 94, 247, 0.05);
+  }
+
+  .copy-btn.copied {
+    border-color: var(--accent3);
+    color: var(--accent3);
+    background: rgba(32, 201, 151, 0.08);
+    animation: copiedPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes copiedPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  .style-preview {
+    font-size: 22px;
+    line-height: 1.6;
+    word-break: break-all;
+    color: var(--text);
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .style-preview.empty {
+    color: #D4C8C2;
+    font-size: 16px;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--text);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 1000;
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .toast-emoji {
+    margin-right: 8px;
+    font-size: 18px;
+  }
+
+  /* Tip section */
+  .tip-section {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    margin-top: 32px;
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+  }
+
+  .tip-title {
+    font-size: 15px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tip-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tip-list li {
+    font-size: 14px;
+    color: var(--text-sub);
+    padding-left: 20px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .tip-list li::before {
+    content: '✦';
+    position: absolute;
+    left: 0;
+    color: var(--accent2);
+    font-size: 10px;
+    top: 4px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    padding: 24px;
+    color: var(--text-sub);
+    font-size: 13px;
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+  }
+
+  .empty-state-emoji {
+    font-size: 64px;
+    margin-bottom: 16px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .empty-state-text {
+    font-size: 16px;
+    color: var(--text-sub);
+    font-weight: 500;
+  }
+
+  /* Mobile responsive */
+  @media (max-width: 600px) {
+    .logo { font-size: 36px; }
+    .container { padding: 20px 16px 60px; }
+    .input-section { padding: 20px; }
+    .text-input { font-size: 17px; padding: 14px 16px; }
+    .style-preview { font-size: 18px; }
+    .style-card { padding: 16px 18px; }
+    .tip-section { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="container">
+  <header>
+    <div class="logo">
+      <span class="logo-sparkle">✦</span> もじへん
+    </div>
+    <p class="tagline">テキストをおしゃれに変換 → コピペするだけ</p>
+  </header>
+
+  <div class="input-section">
+    <label class="input-label">✏️ テキストを入力</label>
+    <input
+      type="text"
+      class="text-input"
+      id="textInput"
+      placeholder="ここに文字を入力してね"
+      maxlength="100"
+      autocomplete="off"
+    >
+    <div class="char-count"><span id="charCount">0</span> / 100</div>
+  </div>
+
+  <div class="category-bar" id="categoryBar">
+    <button class="cat-btn active" data-cat="all">✦ すべて</button>
+    <button class="cat-btn" data-cat="popular">🔥 人気</button>
+    <button class="cat-btn" data-cat="stylish">💎 スタイリッシュ</button>
+    <button class="cat-btn" data-cat="fun">🎪 おもしろ</button>
+    <button class="cat-btn" data-cat="deco">🎀 デコ</button>
+  </div>
+
+  <div id="resultsArea"></div>
+
+  <div class="tip-section">
+    <div class="tip-title">💡 使い方のコツ</div>
+    <ul class="tip-list">
+      <li>英数字を入力するとすべてのスタイルに変換されます</li>
+      <li>カードをタップするだけでテキストがコピーされます</li>
+      <li>Instagram・X・TikTokのプロフィールにそのまま貼り付けOK</li>
+      <li>日本語は取り消し線・アンダーラインなど一部スタイルに対応</li>
+    </ul>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="toast-emoji">✅</span>コピーしました！
+</div>
+
+<footer>
+  <p>もじへん — SNSプロフィールをもっとおしゃれに ✦</p>
+</footer>
+
+<script>
+// ─── Helpers ───
+
+function range(start, count) {
+  return Array.from({ length: count }, (_, i) => start + i);
+}
+
+function convertRange(text, maps, forceUpper) {
+  return [...text].map(c => {
+    let code = c.charCodeAt(0);
+    if (c >= 'A' && c <= 'Z' && maps.upper) {
+      return String.fromCodePoint(maps.upper[code - 65]);
+    }
+    if (c >= 'a' && c <= 'z') {
+      if (forceUpper && maps.upper) return String.fromCodePoint(maps.upper[code - 97]);
+      if (maps.lower) return String.fromCodePoint(maps.lower[code - 97]);
+    }
+    if (c >= '0' && c <= '9' && maps.digit) {
+      return String.fromCodePoint(maps.digit[code - 48]);
+    }
+    return c;
+  }).join('');
+}
+
+// ─── Style Definitions ───
+
+const styles = [
+  // ── Popular ──
+  {
+    name: '𝗕𝗼𝗹𝗱 𝗦𝗮𝗻𝘀',
+    label: 'ボールド サンズ',
+    cat: ['popular', 'stylish'],
+    badge: 'popular',
+    convert: t => convertRange(t, {
+      upper: range(0x1D5D4, 26),
+      lower: range(0x1D5EE, 26),
+      digit: range(0x1D7EC, 10)
+    })
+  },
+  {
+    name: '𝘐𝘵𝘢𝘭𝘪𝘤',
+    label: 'イタリック',
+    cat: ['popular', 'stylish'],
+    badge: 'popular',
+    convert: t => convertRange(t, {
+      upper: range(0x1D608, 26),
+      lower: range(0x1D622, 26),
+      digit: null
+    })
+  },
+  {
+    name: '𝑩𝒐𝒍𝒅 𝑰𝒕𝒂𝒍𝒊𝒄',
+    label: 'ボールド イタリック',
+    cat: ['popular', 'stylish'],
+    convert: t => convertRange(t, {
+      upper: range(0x1D468, 26),
+      lower: range(0x1D482, 26),
+      digit: null
+    })
+  },
+  {
+    name: '𝔹𝕠𝕝𝕕 𝔸𝕦𝕥𝕝𝕚𝕟𝕖',
+    label: 'アウトライン',
+    cat: ['popular', 'stylish'],
+    badge: 'popular',
+    convert: t => convertRange(t, {
+      upper: [0x1D538,0x1D539,0x2102,0x1D53B,0x1D53C,0x1D53D,0x1D53E,0x210D,0x1D540,0x1D541,0x1D542,0x1D543,0x1D544,0x2115,0x1D546,0x2119,0x211A,0x211D,0x1D54A,0x1D54B,0x1D54C,0x1D54D,0x1D54E,0x1D54F,0x1D550,0x2124],
+      lower: range(0x1D552, 26),
+      digit: range(0x1D7D8, 10)
+    })
+  },
+  {
+    name: '𝓢𝓬𝓻𝓲𝓹𝓽',
+    label: 'スクリプト',
+    cat: ['popular', 'stylish'],
+    badge: 'popular',
+    convert: t => convertRange(t, {
+      upper: range(0x1D4D0, 26),
+      lower: range(0x1D4EA, 26),
+      digit: null
+    })
+  },
+  {
+    name: '𝒮𝒸𝓇𝒾𝓅𝓉 𝐿𝒾𝑔𝒽𝓉',
+    label: 'スクリプト ライト',
+    cat: ['stylish'],
+    convert: t => convertRange(t, {
+      upper: [0x1D49C,0x212C,0x1D49E,0x1D49F,0x2130,0x2131,0x1D4A2,0x210B,0x2110,0x1D4A5,0x1D4A6,0x2112,0x2133,0x1D4A9,0x1D4AA,0x1D4AB,0x1D4AC,0x211B,0x1D4AE,0x1D4AF,0x1D4B0,0x1D4B1,0x1D4B2,0x1D4B3,0x1D4B4,0x1D4B5],
+      lower: range(0x1D4B6, 26),
+      digit: null
+    })
+  },
+  // ── Stylish ──
+  {
+    name: '𝐁𝐨𝐥𝐝 𝐒𝐞𝐫𝐢𝐟',
+    label: 'ボールド セリフ',
+    cat: ['stylish'],
+    badge: 'new',
+    convert: t => convertRange(t, {
+      upper: range(0x1D400, 26),
+      lower: range(0x1D41A, 26),
+      digit: range(0x1D7CE, 10)
+    })
+  },
+  {
+    name: 'ꜱᴍᴀʟʟ ᴄᴀᴘꜱ',
+    label: 'スモール キャップス',
+    cat: ['stylish'],
+    convert: t => {
+      const map = 'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ';
+      return [...t].map(c => {
+        if (c >= 'a' && c <= 'z') return map[c.charCodeAt(0) - 97];
+        if (c >= 'A' && c <= 'Z') return map[c.charCodeAt(0) - 65];
+        return c;
+      }).join('');
+    }
+  },
+  {
+    name: '𝚖𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎',
+    label: 'モノスペース',
+    cat: ['stylish'],
+    badge: 'new',
+    convert: t => convertRange(t, {
+      upper: range(0x1D670, 26),
+      lower: range(0x1D68A, 26),
+      digit: range(0x1D7F6, 10)
+    })
+  },
+  {
+    name: '𝖋𝖗𝖆𝖐𝖙𝖚𝖗',
+    label: 'フラクトゥール',
+    cat: ['stylish'],
+    convert: t => convertRange(t, {
+      upper: range(0x1D56C, 26),
+      lower: range(0x1D586, 26),
+      digit: null
+    })
+  },
+  {
+    name: 'ｆｕｌｌ ｗｉｄｔｈ',
+    label: 'フルウィズ（全角）',
+    cat: ['stylish'],
+    convert: t => {
+      return [...t].map(c => {
+        const code = c.charCodeAt(0);
+        if (code >= 33 && code <= 126) return String.fromCharCode(code + 0xFEE0);
+        if (code === 32) return '\u3000';
+        return c;
+      }).join('');
+    }
+  },
+  // ── Fun ──
+  {
+    name: 'uʍop ǝpᴉsd∩',
+    label: '逆さ文字（Flip）',
+    cat: ['fun'],
+    badge: 'new',
+    convert: t => {
+      const flipMap = {
+        'a':'ɐ','b':'q','c':'ɔ','d':'p','e':'ǝ','f':'ɟ','g':'ƃ','h':'ɥ','i':'ᴉ','j':'ɾ',
+        'k':'ʞ','l':'l','m':'ɯ','n':'u','o':'o','p':'d','q':'b','r':'ɹ','s':'s','t':'ʇ',
+        'u':'n','v':'ʌ','w':'ʍ','x':'x','y':'ʎ','z':'z',
+        'A':'∀','B':'q','C':'Ɔ','D':'p','E':'Ǝ','F':'Ⅎ','G':'פ','H':'H','I':'I','J':'ſ',
+        'K':'ʞ','L':'˥','M':'W','N':'N','O':'O','P':'Ԁ','Q':'Q','R':'ɹ','S':'S','T':'⊥',
+        'U':'∩','V':'Λ','W':'M','X':'X','Y':'⅄','Z':'Z',
+        '1':'Ɩ','2':'ᄅ','3':'Ɛ','4':'ㄣ','5':'ϛ','6':'9','7':'ㄥ','8':'8','9':'6','0':'0',
+        '.':'˙',',':'\'','\'':',','!':'¡','?':'¿','(':')',')':'(','{':'}','}':'{','[':']',']':'[',
+        '<':'>','>':'<','&':'⅋','_':'‾'
+      };
+      return [...t].map(c => flipMap[c] || c).reverse().join('');
+    }
+  },
+  {
+    name: '🅑🅤🅑🅑🅛🅔',
+    label: 'バブル（黒）',
+    cat: ['fun'],
+    convert: t => convertRange(t, {
+      upper: range(0x1F150, 26),
+      lower: range(0x1F150, 26),
+      digit: [0x24FF,0x2776,0x2777,0x2778,0x2779,0x277A,0x277B,0x277C,0x277D,0x277E]
+    }, true)
+  },
+  {
+    name: 'Ⓑⓤⓑⓑⓛⓔ',
+    label: 'バブル（白）',
+    cat: ['fun'],
+    convert: t => convertRange(t, {
+      upper: range(0x24B6, 26),
+      lower: range(0x24D0, 26),
+      digit: [0x24EA,0x2460,0x2461,0x2462,0x2463,0x2464,0x2465,0x2466,0x2467,0x2468]
+    })
+  },
+  {
+    name: '🄰🄻🄿🄷🄰',
+    label: 'スクエア',
+    cat: ['fun'],
+    convert: t => convertRange(t, {
+      upper: range(0x1F130, 26),
+      lower: range(0x1F130, 26),
+      digit: null
+    }, true)
+  },
+  {
+    name: 'ᵗⁱⁿʸ',
+    label: 'タイニー（上付き）',
+    cat: ['fun'],
+    convert: t => {
+      const map = {
+        'a':'ᵃ','b':'ᵇ','c':'ᶜ','d':'ᵈ','e':'ᵉ','f':'ᶠ','g':'ᵍ','h':'ʰ','i':'ⁱ','j':'ʲ',
+        'k':'ᵏ','l':'ˡ','m':'ᵐ','n':'ⁿ','o':'ᵒ','p':'ᵖ','q':'q','r':'ʳ','s':'ˢ','t':'ᵗ',
+        'u':'ᵘ','v':'ᵛ','w':'ʷ','x':'ˣ','y':'ʸ','z':'ᶻ',
+        '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'
+      };
+      return [...t].map(c => map[c.toLowerCase()] || c).join('');
+    }
+  },
+  {
+    name: 'Z̸̧̈́ả̵̫l̶̰̎g̶̣͝o̶̢͝',
+    label: 'Zalgo（グリッチ）',
+    cat: ['fun'],
+    badge: 'new',
+    convert: t => {
+      const above = ['\u0300','\u0301','\u0302','\u0303','\u0304','\u0305','\u0306','\u0307','\u0308','\u030A','\u030B','\u030C','\u030D','\u030E','\u030F','\u0310','\u0311','\u0312','\u0313','\u0314','\u031A','\u033D','\u034A','\u034B','\u034C'];
+      const below = ['\u0316','\u0317','\u0318','\u0319','\u031C','\u031D','\u031E','\u031F','\u0320','\u0321','\u0322','\u0323','\u0324','\u0325','\u0326','\u0327','\u0328','\u0329','\u032A','\u032B','\u032C','\u032D','\u032E','\u032F','\u0330','\u0331','\u0332','\u0333'];
+      const mid = ['\u0334','\u0335','\u0336','\u0337','\u0338'];
+      const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+      return [...t].map(c => {
+        if (c === ' ') return c;
+        let out = c;
+        const n = 2 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) out += rand(above);
+        for (let i = 0; i < Math.floor(Math.random() * 2) + 1; i++) out += rand(mid);
+        for (let i = 0; i < n; i++) out += rand(below);
+        return out;
+      }).join('');
+    }
+  },
+  // ── Deco ──
+  {
+    name: 's̷t̷r̷i̷k̷e̷',
+    label: '取り消し線',
+    cat: ['deco'],
+    convert: t => [...t].map(c => c + '\u0337').join('')
+  },
+  {
+    name: 'u̲n̲d̲e̲r̲l̲i̲n̲e̲',
+    label: 'アンダーライン',
+    cat: ['deco'],
+    convert: t => [...t].map(c => c + '\u0332').join('')
+  },
+  {
+    name: '✧ sparkle ✧',
+    label: 'スパークル',
+    cat: ['deco'],
+    badge: 'new',
+    convert: t => '✧ ' + t + ' ✧'
+  },
+  {
+    name: '【bracket】',
+    label: 'ブラケット',
+    cat: ['deco'],
+    convert: t => '【' + t + '】'
+  },
+  {
+    name: '꒰ soft ꒱',
+    label: 'ソフト',
+    cat: ['deco'],
+    convert: t => '꒰ ' + t + ' ꒱'
+  },
+  {
+    name: '★ star ★',
+    label: 'スター',
+    cat: ['deco'],
+    convert: t => '★ ' + t + ' ★'
+  },
+  {
+    name: '·˚✦ fancy ✦˚·',
+    label: 'ファンシー',
+    cat: ['deco'],
+    badge: 'popular',
+    convert: t => '·˚✦ ' + t + ' ✦˚·'
+  },
+  {
+    name: '⸝⸝ cute ⸝⸝',
+    label: 'キュート',
+    cat: ['deco'],
+    convert: t => '⸝⸝ ' + t + ' ⸝⸝'
+  },
+];
+
+// ─── DOM Logic ───
+
+const input = document.getElementById('textInput');
+const resultsArea = document.getElementById('resultsArea');
+const charCount = document.getElementById('charCount');
+const toast = document.getElementById('toast');
+const categoryBar = document.getElementById('categoryBar');
+
+let toastTimer = null;
+let activeCategory = 'all';
+
+function showToast() {
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function getFilteredStyles() {
+  if (activeCategory === 'all') return styles;
+  if (activeCategory === 'popular') return styles.filter(s => s.badge === 'popular');
+  return styles.filter(s => s.cat.includes(activeCategory));
+}
+
+function renderResults(text) {
+  if (!text.trim()) {
+    resultsArea.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-emoji">🎨</div>
+        <p class="empty-state-text">テキストを入力すると<br>いろんなスタイルに変換されるよ！</p>
+      </div>
+    `;
+    return;
+  }
+
+  const filtered = getFilteredStyles();
+
+  resultsArea.innerHTML = '<div class="results-grid">' + filtered.map((style, i) => {
+    const converted = style.convert(text);
+    let badgeHtml = '';
+    if (style.badge === 'popular') badgeHtml = '<span class="style-badge badge-popular">🔥 人気</span>';
+    if (style.badge === 'new') badgeHtml = '<span class="style-badge badge-new">✨ NEW</span>';
+
+    return `
+      <div class="style-card" style="animation-delay: ${i * 0.03}s" data-text="${escapeAttr(converted)}">
+        <div class="style-header">
+          <span class="style-name">${style.label}${badgeHtml}</span>
+          <button class="copy-btn" onclick="event.stopPropagation(); copyText(this, '${escapeAttr(converted)}')">
+            <span class="copy-icon">📋</span>
+            <span class="copy-label">コピー</span>
+          </button>
+        </div>
+        <div class="style-preview">${escapeHtml(converted)}</div>
+      </div>
+    `;
+  }).join('') + '</div>';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function escapeAttr(str) {
+  return str.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    btn.querySelector('.copy-icon').textContent = '✅';
+    btn.querySelector('.copy-label').textContent = 'OK!';
+    showToast();
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.querySelector('.copy-icon').textContent = '📋';
+      btn.querySelector('.copy-label').textContent = 'コピー';
+    }, 2000);
+  });
+}
+
+// Card click = copy
+document.addEventListener('click', (e) => {
+  const card = e.target.closest('.style-card');
+  if (card && !e.target.closest('.copy-btn')) {
+    const text = card.dataset.text;
+    const btn = card.querySelector('.copy-btn');
+    copyText(btn, text);
+  }
+});
+
+// Category filter
+categoryBar.addEventListener('click', (e) => {
+  const btn = e.target.closest('.cat-btn');
+  if (!btn) return;
+  categoryBar.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeCategory = btn.dataset.cat;
+  renderResults(input.value);
+});
+
+input.addEventListener('input', () => {
+  charCount.textContent = input.value.length;
+  renderResults(input.value);
+});
+
+// Initial state
+renderResults('');
+input.focus();
+</script>
+</body>
+</html>
